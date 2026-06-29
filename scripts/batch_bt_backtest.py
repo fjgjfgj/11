@@ -594,7 +594,7 @@ def main():
     if not config_path.exists():
         print(f"❌ 错误: 配置文件不存在 {config_path}")
         sys.exit(1)
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
     frozen = load_frozen_config(config, config_path=str(config_path))

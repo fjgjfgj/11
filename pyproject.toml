@@ -80,7 +80,7 @@ gpu = [
 
 # 所有可选依赖
 all = [
-    "quant-factor-trading[web,database,scheduling,gpu]",
+    "etf-rotation-strategy[web,database,scheduling,gpu]",
 ]
 
 # ============ 工具配置 ============

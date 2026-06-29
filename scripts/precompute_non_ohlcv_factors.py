@@ -41,7 +41,7 @@ OUT_DIR = BASE_DIR / "results" / "non_ohlcv_factors"
 def main():
     # Load config
     config_path = BASE_DIR / "configs" / "combo_wfo_config.yaml"
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
     # Load OHLCV data

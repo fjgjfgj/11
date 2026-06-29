@@ -79,7 +79,7 @@ def main():
     config_path = Path(
         os.environ.get("WFO_CONFIG_PATH", str(ROOT / "configs/combo_wfo_config.yaml"))
     )
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
     print(f"\n✅ 配置加载完成")

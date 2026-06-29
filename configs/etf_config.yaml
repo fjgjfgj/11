@@ -3,15 +3,15 @@
 
 # 数据源配置
 source: "tushare"
-tushare_token: "${TUSHARE_TOKEN}"  # 从环境变量获取，或替换为你的 token
+tushare_token: "3fb525c56e6c6bbeb1c5b5f2111d58c8339de13cdf64b3e3"  # Teajoin proxy token
 
 # 数据目录配置
 base_dir: "raw/ETF"
 create_subdirs: true
 
 # 时间范围配置 - 基于实际ETF上市时间优化
-start_date: "20200102"  # 36只ETF从2020年开始
-end_date: "20251014"     # 到今天（2025-10-14）
+start_date: "20200101"
+end_date: "20260627"
 years_back: 6           # 下载最近6年数据，覆盖完整牛熊周期
 
 # API请求配置

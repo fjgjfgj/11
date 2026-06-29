@@ -1,0 +1,15 @@
+# 配置DeepSeek兼容Claude Code环境变量（PowerShell永久临时生效）
+$env:ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
+$env:ANTHROPIC_AUTH_TOKEN="sk-3d3a92b8af7d400185eec0d8d2a67bb0"
+$env:ANTHROPIC_MODEL="deepseek-v4-pro[1m]"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro[1m]"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro[1m]"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4-flash"
+$env:CLAUDE_CODE_SUBAGENT_MODEL="deepseek-v4-flash"
+$env:CLAUDE_CODE_EFFORT_LEVEL="max"
+
+Write-Host "====================环境变量加载完成===================="
+Write-Host "Base URL: $env:ANTHROPIC_BASE_URL"
+Write-Host "主模型: $env:ANTHROPIC_MODEL"
+Write-Host "子代理模型: $env:CLAUDE_CODE_SUBAGENT_MODEL"
+Write-Host "========================================================"

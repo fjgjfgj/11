@@ -61,16 +61,20 @@ def get_pool_codes() -> list[str]:
 
 
 def get_tushare_pro():
-    """Initialize Tushare Pro API."""
+    """Initialize Tushare Pro API via Teajoin proxy."""
     import tushare as ts
 
-    with open(CONFIG_FILE) as f:
+    with open(CONFIG_FILE, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     token = cfg.get("tushare_token", "")
     if not token:
         log.error("tushare_token not found in %s", CONFIG_FILE)
         sys.exit(1)
-    return ts.pro_api(token)
+    ts.set_token(token)
+    pro = ts.pro_api()
+    pro._DataApi_token = token
+    pro._DataApi__http_url = "https://teajoin.com"
+    return pro
 
 
 def latest_date_in_file(filepath: Path, date_col: str = "trade_date") -> str | None:

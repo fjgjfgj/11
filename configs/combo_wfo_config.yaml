@@ -1,31 +1,30 @@
 universe:
-  mode: "A_SHARE_ONLY"   # "A_SHARE_ONLY" = 实盘禁止QDII; "GLOBAL" = 全池含QDII
+  mode: A_SHARE_ONLY
   qdii_tickers:
-    - "159920"
-    - "513050"
-    - "513100"
-    - "513130"
-    - "513180"
-    - "513400"
-    - "513500"
-    - "513520"
-
+  - '159920'
+  - '513050'
+  - '513100'
+  - '513130'
+  - '513180'
+  - '513400'
+  - '513500'
+  - '513520'
 backtest:
-  execution_model: "T1_OPEN"  # "COC" (cheat-on-close) or "T1_OPEN" (signal T-1 → fill at open T+1)
+  execution_model: T1_OPEN
   commission_rate: 0.0002
   cost_model:
-    mode: "SPLIT_MARKET"
-    tier: "med"
+    mode: SPLIT_MARKET
+    tier: med
     tiers:
       low:
-        a_share: 0.0010
-        qdii: 0.0030
+        a_share: 0.001
+        qdii: 0.003
       med:
-        a_share: 0.0020
-        qdii: 0.0050
+        a_share: 0.002
+        qdii: 0.005
       high:
-        a_share: 0.0030
-        qdii: 0.0080
+        a_share: 0.003
+        qdii: 0.008
   initial_capital: 1000000
   lookback_window: 252
   freq: 5
@@ -60,15 +59,15 @@ backtest:
       enabled: false
       window: 20
   hysteresis:
-    delta_rank: 0.10
+    delta_rank: 0.1
     min_hold_days: 9
   temporal_smoothing:
-    enabled: false    # Exp5: EMA on standardized factor scores (OFF for backward compat)
-    ema_span: 5       # match FREQ=5
+    enabled: false
+    ema_span: 5
   portfolio_constraints:
     pool_diversity:
-      enabled: false        # research default OFF
-      extended_k: 10        # search depth for cross-pool candidates
+      enabled: false
+      extended_k: 10
   regime_gate:
     enabled: true
     mode: volatility
@@ -136,8 +135,8 @@ backtest:
       new_stop: 0.05
       new_multiplier: 3.0
     circuit_breaker:
-      max_drawdown_day: 0.0    # intentionally disabled: regime gate provides exposure control
-      max_drawdown_total: 0.0  # intentionally disabled: regime gate provides exposure control
+      max_drawdown_day: 0.0
+      max_drawdown_total: 0.0
       recovery_days: 5
     dynamic_leverage:
       enabled: false
@@ -171,17 +170,13 @@ combo_wfo:
   step_size: 60
   top_n: 100000
   verbose: true
-  # 外部因子 (非OHLCV): 从预计算parquet加载
   extra_factors:
     factors_dir: results/non_ohlcv_factors
-  # 跨桶约束: 基于因子截面相关性分桶, 强制组合跨维度选择
-  # 默认关闭; 启用后组合空间约减半, 搜索密度翻倍
   bucket_constraints:
-    enabled: true         # 2026-02-11: 启用, Phase1+2验证通过 (HO+4.84pp, 5/5 PASS)
-    min_buckets: 3        # 组合至少覆盖3个信息维度桶
-    max_per_bucket: 2     # 每桶最多选2个因子
+    enabled: true
+    min_buckets: 3
+    max_per_bucket: 2
 cross_section:
-  # bounded_factors: removed — now derived from factor_registry.py (single source of truth)
   winsorize_lower: 0.025
   winsorize_upper: 0.975
   pool_mode: unified
@@ -205,8 +200,8 @@ data:
   cache_dir: .cache
   data_dir: raw/ETF/daily
   start_date: '2020-01-01'
-  end_date: '2026-02-10'
-  training_end_date: '2025-04-30'
+  end_date: '2026-12-31'
+  training_end_date: '2025-12-31'
   symbols:
   - '159801'
   - '159819'
@@ -216,7 +211,7 @@ data:
   - '159920'
   - '159928'
   - '159949'
-  - '159985'   # 豆粕ETF (商品/通胀对冲, 2019-12上市)
+  - '159985'
   - '159992'
   - '159995'
   - '159998'
@@ -228,7 +223,7 @@ data:
   - '511380'
   - '512010'
   - '512100'
-  - '512200'   # 房地产ETF (独立地产周期, 2017-09上市)
+  - '512200'
   - '512400'
   - '512480'
   - '512660'
@@ -247,7 +242,7 @@ data:
   - '515030'
   - '515180'
   - '515210'
-  - '515220'   # 煤炭ETF (能源/旧经济, 2020-03上市)
+  - '515220'
   - '515650'
   - '515790'
   - '516090'
@@ -257,42 +252,30 @@ data:
   - '518880'
   - '588000'
   - '588200'
-# 正交因子集 v4: 17→23, 加入非OHLCV因子 (fund_share + margin)
-# 变更 (2026-02-12):
-#   v3: PREMIUM_DEVIATION_20D removed (no implementation, IC screening FAILED)
-#   v4: +6 non-OHLCV factors from IC screening (all |IC|>0.03, HO stable)
-#     SHARE_CHG_5D/10D/20D, SHARE_ACCEL (fund_share), MARGIN_CHG_10D, MARGIN_BUY_RATIO (margin)
-#     These factors are loaded via extra_factors mechanism from pre-computed parquets.
-#     Run: uv run python scripts/precompute_non_ohlcv_factors.py
-# 修改此列表即可扩缩搜索空间，无需改代码
 active_factors:
-  # OHLCV-derived (18 factors)
-  - ADX_14D
-  - AMIHUD_ILLIQUIDITY
-  - BREAKOUT_20D
-  - CALMAR_RATIO_60D
-  - CORRELATION_TO_MARKET_20D
-  - GK_VOL_RATIO_20D
-  - MAX_DD_60D
-  - MOM_20D
-  - OBV_SLOPE_10D
-  # PREMIUM_DEVIATION_20D removed: no implementation in factor library, IC screening FAILED
-  - PRICE_POSITION_20D
-  - PRICE_POSITION_120D
-  - PV_CORR_20D
-  - SHARPE_RATIO_20D
-  - SLOPE_20D
-  - UP_DOWN_VOL_RATIO_20D
-  - VOL_RATIO_20D
-  - VORTEX_14D
-  # Non-OHLCV: fund_share (4 factors, IC screening 2026-02-12)
-  - SHARE_CHG_5D
-  - SHARE_CHG_10D
-  - SHARE_CHG_20D
-  - SHARE_ACCEL
-  # Non-OHLCV: margin (2 factors, IC screening 2026-02-12)
-  - MARGIN_CHG_10D
-  - MARGIN_BUY_RATIO
+- ADX_14D
+- AMIHUD_ILLIQUIDITY
+- BREAKOUT_20D
+- CALMAR_RATIO_60D
+- CORRELATION_TO_MARKET_20D
+- GK_VOL_RATIO_20D
+- MAX_DD_60D
+- MOM_20D
+- OBV_SLOPE_10D
+- PRICE_POSITION_20D
+- PRICE_POSITION_120D
+- PV_CORR_20D
+- SHARPE_RATIO_20D
+- SLOPE_20D
+- UP_DOWN_VOL_RATIO_20D
+- VOL_RATIO_20D
+- VORTEX_14D
+- SHARE_CHG_5D
+- SHARE_CHG_10D
+- SHARE_CHG_20D
+- SHARE_ACCEL
+- MARGIN_CHG_10D
+- MARGIN_BUY_RATIO
 output_root: results_combo_wfo
 run_id: COMBO_WFO_DEEP_MINING
 selection:
